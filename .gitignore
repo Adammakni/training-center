@@ -1,0 +1,44 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spring Boot
+spring-boot-starter-parent/
+
+# H2 Database
+*.db
+*.trace.db
+
+# Application properties (if contains sensitive data)
+# Uncomment if you want to exclude application.yml/properties
+# src/main/resources/application.yml
+# src/main/resources/application.properties
+
+# Node modules (if using frontend)
+training-center-client/node_modules/
+training-center-client/dist/
+training-center-client/.vite/
+
+# Build artifacts
+*.class
+*.jar
+*.war
+*.ear

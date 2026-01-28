@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('My Courses')}"></head>
+
+<body class="bg-light">
+    <nav th:replace="~{fragments/navbar :: navbar('courses')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">My Courses</h2>
+                <p class="text-muted mb-0">Manage your assigned courses and track student progress</p>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span
+                th:text="${param.error == 'unauthorized'} ? 'Unauthorized access to course.' : 'An error occurred.'">Error</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Courses Grid -->
+        <div class="row g-4">
+            <div th:each="course : ${courses}" class="col-md-6 col-lg-4">
+                <div class="glass-card border-0 shadow-sm h-100 overflow-hidden">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-primary px-3 py-2" th:text="${course.code}">CS101</span>
+                            <span class="badge bg-light text-dark border px-2 py-1">
+                                <i class="bi bi-people me-1"></i>
+                                <span th:text="${courseStats.get(course.id).get('enrollmentCount')}">0</span>
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold mb-2" th:text="${course.title}">Course Title</h5>
+                        <p class="text-muted small mb-3" th:text="${course.description}">Course description goes here...
+                        </p>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-light rounded">
+                                    <div class="small text-muted">Avg Grade</div>
+                                    <div class="fw-bold"
+                                        th:if="${courseStats.get(course.id).get('averageGrade') != null}"
+                                        th:text="${#numbers.formatDecimal(courseStats.get(course.id).get('averageGrade'), 1, 2)}">
+                                        0.00</div>
+                                    <div class="fw-bold text-muted"
+                                        th:if="${courseStats.get(course.id).get('averageGrade') == null}">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-light rounded">
+                                    <div class="small text-muted">Success Rate</div>
+                                    <div class="fw-bold"
+                                        th:text="${#numbers.formatDecimal(courseStats.get(course.id).get('successRate'), 1, 1)} + '%'">
+                                        0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/trainer/courses/{id}(id=${course.id})}" class="btn btn-primary">
+                                <i class="bi bi-eye me-2"></i>View Details
+                            </a>
+                            <a th:href="@{/trainer/grades/course/{id}(id=${course.id})}"
+                                class="btn btn-outline-primary">
+                                <i class="bi bi-clipboard-check me-2"></i>Manage Grades
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${courses == null or courses.isEmpty()}" class="col-12">
+                <div class="glass-card border-0 shadow-sm text-center p-5">
+                    <i class="bi bi-book text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="mt-3 text-muted">No Courses Assigned</h4>
+                    <p class="text-muted">You don't have any courses assigned yet. Please contact the administrator.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <style>
+        body {
+            background-color: #f0f2f5 !important;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</body>
+
+</html>

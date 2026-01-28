@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/header :: head('User Dashboard')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('dashboard')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <!-- Welcome Header -->
+        <div class="glass-card mb-4 border-0 shadow-sm d-flex justify-content-between align-items-center p-4">
+            <div>
+                <h2 class="fw-bold mb-1">Hello, <span th:text="${username}" class="text-primary">User</span>! 👋</h2>
+                <p class="text-muted mb-0">Welcome back to your learning portal.</p>
+            </div>
+            <div class="d-none d-md-block">
+                <span
+                    class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-4 py-2">
+                    <i class="bi bi-shield-check me-2"></i>
+                    <span sec:authorize="hasRole('STUDENT')">Student</span>
+                    <span sec:authorize="hasRole('TRAINER')">Trainer</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Access Admin (If allowed) -->
+            <div class="glass-card p-4 border-0 shadow-sm" sec:authorize="hasRole('ADMIN')">
+                <div class="stat-icon bg-gradient-1 mb-3 shadow">
+                    <i class="bi bi-gear"></i>
+                </div>
+                <h5 class="fw-bold">Admin Panel</h5>
+                <p class="text-muted small">System administration and management.</p>
+                <a th:href="@{/admin/dashboard}" class="btn btn-primary-gradient w-100 rounded-pill">Enter Admin</a>
+            </div>
+
+            <!-- View Courses -->
+            <div class="glass-card p-4 border-0 shadow-sm">
+                <div class="stat-icon bg-gradient-2 mb-3 shadow">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </div>
+                <h5 class="fw-bold">Browse Courses</h5>
+                <p class="text-muted small">Explore available training programs.</p>
+                <a th:href="@{/courses}" class="btn btn-light border w-100 rounded-pill shadow-sm">View Catalog</a>
+            </div>
+
+            <!-- My Schedule -->
+            <div class="glass-card p-4 border-0 shadow-sm" sec:authorize="hasAnyRole('STUDENT', 'TRAINER')">
+                <div class="stat-icon bg-gradient-4 mb-3 shadow">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <h5 class="fw-bold">My Schedule</h5>
+                <p class="text-muted small">View your upcoming lessons and sessions.</p>
+                <a th:href="@{/timetable}" class="btn btn-primary-gradient w-100 rounded-pill">View Timetable</a>
+            </div>
+
+            <!-- My Profile -->
+            <div class="glass-card p-4 border-0 shadow-sm">
+                <div class="stat-icon bg-gradient-3 mb-3 shadow">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <h5 class="fw-bold">My Profile</h5>
+                <p class="text-muted small">Personal details and settings.</p>
+                <a th:href="@{/profile}" class="btn btn-light border w-100 rounded-pill shadow-sm">View Profile</a>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>

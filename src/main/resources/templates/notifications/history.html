@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Notification History')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('notifications')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <!-- Page Header -->
+        <div class="glass-card mb-4 border-0 shadow-sm d-flex justify-content-between align-items-center p-4">
+            <div>
+                <h3 class="fw-bold mb-0"><i class="bi bi-bell-fill me-3 text-primary"></i>Notification History</h3>
+                <p class="text-muted mb-0">View all your past alerts and messages.</p>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="glass-card p-0 border-0 shadow-sm overflow-hidden">
+                    <div class="list-group list-group-flush">
+                        <div th:each="notification : ${notifications}"
+                            class="list-group-item list-group-item-action p-4 border-bottom"
+                            th:classappend="${!notification.isRead} ? 'bg-light' : ''">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="d-flex align-items-start">
+                                    <div class="avatar-sm rounded-circle me-3 d-flex align-items-center justify-content-center fw-bold"
+                                        th:classappend="${notification.type == 'ENROLLMENT' ? 'bg-success bg-opacity-10 text-success' : (notification.type == 'GRADE' ? 'bg-primary bg-opacity-10 text-primary' : (notification.type == 'WITHDRAWAL' ? 'bg-warning bg-opacity-10 text-warning' : 'bg-info bg-opacity-10 text-info'))}"
+                                        style="width: 48px; height: 48px;">
+                                        <i class="bi"
+                                            th:classappend="${notification.type == 'ENROLLMENT' ? 'bi-person-plus-fill' : (notification.type == 'GRADE' ? 'bi-journal-check' : (notification.type == 'WITHDRAWAL' ? 'bi-person-dash-fill' : 'bi-info-circle-fill'))}"></i>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center mb-1">
+                                            <h6 class="mb-0 fw-bold text-dark me-2" th:text="${notification.type}">Type
+                                            </h6>
+                                            <span th:if="${!notification.isRead}" class="badge rounded-pill bg-danger"
+                                                style="font-size: 0.65rem;">NEW</span>
+                                        </div>
+                                        <p class="mb-1 text-secondary" th:text="${notification.message}">Message content
+                                            goes here.</p>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <span
+                                                th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy, HH:mm')}">Time</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${notifications.isEmpty()}" class="p-5 text-center text-muted">
+                            <i class="bi bi-bell-slash display-4 mb-3 d-block opacity-25"></i>
+                            <p>You have no notifications in your history.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>

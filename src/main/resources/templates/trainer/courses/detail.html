@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Course Details')}"></head>
+
+<body class="bg-light">
+    <nav th:replace="~{fragments/navbar :: navbar('courses')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/trainer/dashboard}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/trainer/courses}">My Courses</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${course.code}">Course</li>
+            </ol>
+        </nav>
+
+        <!-- Course Header -->
+        <div class="glass-card mb-4 border-0 shadow-sm p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <span class="badge bg-primary px-3 py-2 mb-2" th:text="${course.code}">CS101</span>
+                    <h2 class="fw-bold mb-2" th:text="${course.title}">Course Title</h2>
+                    <p class="text-muted mb-0" th:text="${course.description}">Course description</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <a th:href="@{/trainer/grades/course/{id}(id=${course.id})}" class="btn btn-primary">
+                        <i class="bi bi-clipboard-check me-2"></i>Manage Grades
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="glass-card stat-card p-4 border-0 shadow-sm text-center">
+                    <div class="stat-icon bg-gradient-1 mx-auto mb-3 shadow-sm"><i class="bi bi-people"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${enrollmentCount}">0</h3>
+                    <small class="text-muted text-uppercase fw-bold">Enrolled Students</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card stat-card p-4 border-0 shadow-sm text-center">
+                    <div class="stat-icon bg-gradient-2 mx-auto mb-3 shadow-sm"><i class="bi bi-graph-up"></i></div>
+                    <h3 class="fw-bold mb-0" th:if="${averageGrade != null}"
+                        th:text="${#numbers.formatDecimal(averageGrade, 1, 2)}">0.00</h3>
+                    <h3 class="fw-bold mb-0 text-muted" th:if="${averageGrade == null}">N/A</h3>
+                    <small class="text-muted text-uppercase fw-bold">Average Grade</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card stat-card p-4 border-0 shadow-sm text-center">
+                    <div class="stat-icon bg-gradient-3 mx-auto mb-3 shadow-sm"><i class="bi bi-trophy"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${#numbers.formatDecimal(successRate, 1, 1)} + '%'">0%</h3>
+                    <small class="text-muted text-uppercase fw-bold">Success Rate</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enrolled Students -->
+        <div class="glass-card border-0 shadow-sm">
+            <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-people me-3 text-primary"></i>Enrolled Students</h5>
+                <span class="badge bg-light text-dark border px-3 py-2" th:text="${students.size()} + ' students'">0
+                    students</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light bg-opacity-50">
+                        <tr>
+                            <th class="ps-4 border-0 small text-muted text-uppercase">Student</th>
+                            <th class="border-0 small text-muted text-uppercase">Email</th>
+                            <th class="border-0 small text-muted text-uppercase">Matricule</th>
+                            <th class="text-end pe-4 border-0 small text-muted text-uppercase">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="student : ${students}">
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-xs bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+                                        style="width: 35px; height: 35px;">
+                                        <span th:text="${#strings.substring(student.firstName, 0, 1)}">S</span>
+                                    </div>
+                                    <div class="fw-bold text-dark" th:text="${student.fullName}">Student Name</div>
+                                </div>
+                            </td>
+                            <td class="text-muted small" th:text="${student.email}">email@example.com</td>
+                            <td>
+                                <span class="badge bg-light text-dark border px-2 py-1"
+                                    th:text="${student.matricule}">STU001</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a th:href="@{/trainer/grades/assign(courseId=${course.id})}"
+                                    class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    <i class="bi bi-plus-circle me-1"></i>Assign Grade
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${students == null or students.isEmpty()}">
+                            <td colspan="4" class="text-center py-5 text-muted fst-italic">No students enrolled in this
+                                course yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <style>
+        body {
+            background-color: #f0f2f5 !important;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-xs {
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .table thead th {
+            border-bottom: none !important;
+        }
+    </style>
+</body>
+
+</html>

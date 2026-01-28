@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Course Details')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('academic')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card p-4 border-0 shadow-sm">
+                    <h3 class="fw-bold mb-4">
+                        <i class="bi bi-journal-plus me-3 text-primary"></i>
+                        <span th:text="${course.id == null ? 'Create New Course' : 'Edit Course Details'}">Form</span>
+                    </h3>
+
+                    <form th:action="${course.id == null ? '/admin/courses' : '/admin/courses/update/' + course.id}"
+                        th:object="${course}" method="post">
+
+                        <div class="row g-3">
+                            <div class="col-md-9">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Course Title</label>
+                                <input type="text" th:field="*{title}" class="form-control" required
+                                    placeholder="e.g. Advanced Java Programming">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Code</label>
+                                <input type="text" th:field="*{code}" class="form-control" required placeholder="CS101">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Description</label>
+                                <textarea th:field="*{description}" class="form-control" rows="3"
+                                    placeholder="What will students learn?"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Trainer</label>
+                                <select id="trainer" name="trainer" class="form-select border-0 shadow-sm bg-light">
+                                    <option value="">-- Select Trainer --</option>
+                                    <option th:each="t : ${trainers}" th:value="${t.id}" th:text="${t.fullName}"
+                                        th:selected="${course.trainer != null && course.trainer.id == t.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Credits</label>
+                                <input type="number" th:field="*{creditHours}" class="form-control" required min="1">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Academic
+                                    Session</label>
+                                <select id="academicSession" name="academicSession"
+                                    class="form-select border-0 shadow-sm bg-light">
+                                    <option value="">-- Session --</option>
+                                    <option th:each="s : ${sessions}" th:value="${s.id}" th:text="${s.name}"
+                                        th:selected="${course.academicSession != null && course.academicSession.id == s.id}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase d-block mb-2">Target
+                                    Student Groups</label>
+                                <div class="d-flex flex-wrap gap-3 p-3 bg-light rounded-4 shadow-sm">
+                                    <div th:each="g : ${groups}" class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="selectedGroups"
+                                            th:value="${g.id}" th:id="'group-' + ${g.id}"
+                                            th:checked="${course.studentGroups != null && course.studentGroups.contains(g)}">
+                                        <label class="form-check-label small fw-medium text-dark"
+                                            th:for="'group-' + ${g.id}" th:text="${g.name}">
+                                            Group Name
+                                        </label>
+                                    </div>
+                                    <div th:if="${groups == null or groups.isEmpty()}"
+                                        class="text-muted small fst-italic">
+                                        No student groups available.
+                                    </div>
+                                </div>
+                                <small class="text-muted mt-2 d-inline-block">Select one or more groups that will follow
+                                    this course.</small>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase d-block mb-2">Related
+                                    Specialities</label>
+                                <div
+                                    class="d-flex flex-wrap gap-3 p-3 bg-light rounded-4 shadow-sm border-start border-primary border-4">
+                                    <div th:each="s : ${specialities}" class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="selectedSpecialities"
+                                            th:value="${s.id}" th:id="'spec-' + ${s.id}"
+                                            th:checked="${course.specialities != null && course.specialities.contains(s)}">
+                                        <label class="form-check-label small fw-medium text-dark"
+                                            th:for="'spec-' + ${s.id}" th:text="${s.name}">
+                                            Speciality Name
+                                        </label>
+                                    </div>
+                                    <div th:if="${specialities == null or specialities.isEmpty()}"
+                                        class="text-muted small fst-italic">
+                                        No specialities available.
+                                    </div>
+                                </div>
+                                <small class="text-muted mt-2 d-inline-block">Select which specialities this course
+                                    belongs to.</small>
+                            </div>
+
+                            <div class="col-12 mt-4 pt-3 border-top d-flex justify-content-between">
+                                <a th:href="@{/admin/courses}" class="btn btn-light px-4 border rounded-pill">Cancel</a>
+                                <button type="submit" class="btn btn-primary-gradient px-5 rounded-pill shadow">
+                                    <i class="bi bi-save me-2"></i>Save Course
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>

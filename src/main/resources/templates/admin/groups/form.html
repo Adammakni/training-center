@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Group Details')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar('academic')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="glass-card p-4 border-0 shadow-sm">
+                    <h3 class="fw-bold mb-4">
+                        <i class="bi bi-collection-play me-3 text-primary"></i>
+                        <span th:text="${group.id == null ? 'Create Student Group' : 'Edit Group Details'}">Form</span>
+                    </h3>
+
+                    <form th:action="${group.id == null ? '/admin/groups' : '/admin/groups/update/' + group.id}"
+                        th:object="${group}" method="post">
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Code</label>
+                                <input type="text" th:field="*{code}" class="form-control" required
+                                    placeholder="e.g. G1">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Group Name</label>
+                                <input type="text" th:field="*{name}" class="form-control" required
+                                    placeholder="e.g. TP Info Group A">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Capacity</label>
+                                <input type="number" th:field="*{capacity}" class="form-control" required min="1">
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Assigned
+                                    Courses</label>
+                                <select th:field="*{courses}" class="form-select" multiple size="5">
+                                    <option th:each="course : ${allCourses}" th:value="${course.id}"
+                                        th:text="${course.code + ' - ' + course.title}">
+                                    </option>
+                                </select>
+                                <div class="form-text">Hold Ctrl (Windows) or Command (Mac) to select multiple courses.
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4 pt-3 border-top d-flex justify-content-between">
+                                <a th:href="@{/admin/groups}" class="btn btn-light px-4 border rounded-pill">Cancel</a>
+                                <button type="submit" class="btn btn-primary-gradient px-5 rounded-pill shadow">
+                                    <i class="bi bi-check2-circle me-2"></i>Save Group
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>

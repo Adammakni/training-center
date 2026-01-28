@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Login')}"></head>
+
+<body class="bg-light">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="glass-card shadow-lg border-0">
+                <div class="text-center mb-4 pt-3">
+                    <div class="bg-primary-gradient d-inline-flex p-3 rounded-4 shadow-sm mb-4">
+                        <i class="bi bi-mortarboard fs-1 text-white"></i>
+                    </div>
+                    <h3 class="fw-bold">Welcome Back</h3>
+                    <p class="text-muted small">Sign in to Training Center</p>
+                </div>
+
+                <div th:if="${param.error}"
+                    class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger rounded-4 py-3 mb-4"
+                    role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i> Invalid username or password
+                </div>
+
+                <div th:if="${param.logout}"
+                    class="alert alert-success border-0 bg-success bg-opacity-10 text-success rounded-4 py-3 mb-4"
+                    role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> You have logged out successfully
+                </div>
+
+                <form th:action="@{/login}" method="POST" class="px-2">
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i
+                                    class="bi bi-person text-muted"></i></span>
+                            <input type="text" name="username"
+                                class="form-control bg-light border-0 shadow-none px-3 py-3" required autofocus
+                                placeholder="Enter username">
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i
+                                    class="bi bi-lock text-muted"></i></span>
+                            <input type="password" name="password"
+                                class="form-control bg-light border-0 shadow-none px-3 py-3" required
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 rounded-pill fw-bold shadow">
+                        Sign In <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-5 mb-3">
+                    <button class="btn btn-link text-decoration-none text-muted small" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#demoHelp">
+                        <i class="bi bi-info-circle me-1"></i> Demo Access
+                    </button>
+                    <div class="collapse mt-3" id="demoHelp">
+                        <div class="bg-light p-3 rounded-4 border-0 text-start small">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><strong>Admin:</strong> admin / admin123</li>
+                                <li class="mb-2"><strong>Student:</strong> student / stud123</li>
+                                <li><strong>Trainer:</strong> trainer / train123</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small">Powered by <span class="fw-bold">EduPortal</span> &copy; 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ensure footer scripts are present for the collapse to work -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

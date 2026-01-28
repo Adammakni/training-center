@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Center System - Technical Report</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+        }
+
+        h1,
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+
+        .mermaid {
+            margin: 30px 0;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: center;
+        }
+
+        .note {
+            background: #e7f3fe;
+            border-left: 6px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .container {
+                max-width: 100%;
+                border: none;
+            }
+
+            h1,
+            h2 {
+                page-break-after: avoid;
+            }
+
+            .mermaid {
+                page-break-inside: avoid;
+                border: none;
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container bg-white p-5 shadow-sm border rounded">
+        <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+            <span class="badge bg-info text-dark">Print-Ready HTML</span>
+            <button onclick="window.print()" class="btn btn-primary btn-lg shadow">
+                <i class="bi bi-printer me-2"></i>Export to PDF
+            </button>
+        </div>
+
+        <h1 class="text-center mb-5">Technical Project Report 📄</h1>
+        <p class="lead text-center text-muted mb-5">Training Center Management System Overview</p>
+
+        <p>This report provides a high-level technical overview of the <strong>Training Center Management
+                System</strong>, including its architecture, data model, and core processes.</p>
+
+        <h2>1. Use Case Diagram 🎭</h2>
+        <p>The system serves three primary actors, each with specific responsibilities and access levels.</p>
+        <div class="mermaid">
+            useCaseDiagram
+            actor "Administrator" as Admin
+            actor "Trainer" as Trainer
+            actor "Student" as Student
+
+            package "Training Center System" {
+            usecase "Manage Users & Roles" as UC1
+            usecase "Manage Courses & Sessions" as UC2
+            usecase "Manage Student Groups" as UC3
+            usecase "View System Analytics" as UC4
+            usecase "Database Backups" as UC5
+
+            usecase "Manage Course Grades" as UC6
+            usecase "View Assigned Courses" as UC7
+            usecase "View Trainer Dashboard" as UC8
+
+            usecase "Browse & Enroll in Courses" as UC9
+            usecase "View Personal Timetable" as UC10
+            usecase "Check Grades" as UC11
+            }
+
+            Admin --> UC1
+            Admin --> UC2
+            Admin --> UC3
+            Admin --> UC4
+            Admin --> UC5
+
+            Trainer --> UC6
+            Trainer --> UC7
+            Trainer --> UC8
+
+            Student --> UC9
+            Student --> UC10
+            Student --> UC11
+        </div>
+
+        <h2>2. Class Diagram 🏗️</h2>
+        <p>The data model focuses on the relationships between human actors, academic structures, and enrollment states.
+        </p>
+        <div class="mermaid">
+            classDiagram
+            class User {
+            +Long id
+            +String username
+            +String email
+            +Set~Role~ roles
+            }
+
+            class Student {
+            +Long id
+            +String matricule
+            +LocalDate enrollmentDate
+            +getFullName()
+            }
+
+            class Trainer {
+            +Long id
+            +String speciality
+            +getFullName()
+            }
+
+            class Course {
+            +Long id
+            +String title
+            +String code
+            +Integer creditHours
+            }
+
+            class StudentGroup {
+            +Long id
+            +String name
+            +Integer capacity
+            }
+
+            class Enrollment {
+            +Long id
+            +LocalDate enrollmentDate
+            +EnrollmentStatus status
+            }
+
+            User "1" -- "0..1" Student : authenticated_as
+            User "1" -- "0..1" Trainer : authenticated_as
+
+            Course "1" -- "0..1" Trainer : taught_by
+            Course "1" -- "*" StudentGroup : used_by
+
+            StudentGroup "1" -- "*" Student : contains
+
+            Student "1" -- "*" Enrollment : makes
+            Course "1" -- "*" Enrollment : receives
+        </div>
+
+        <h2>3. Sequence Diagram: Student Enrollment 🔄</h2>
+        <p>This scenario illustrates the refined logic where group assignment happens during course enrollment.</p>
+        <div class="mermaid">
+            sequenceDiagram
+            participant S as Student (Client App)
+            participant E_API as EnrollmentApiController
+            participant E_Srv as EnrollmentService
+            participant ST_Srv as StudentService
+            participant DB as MySQL Database
+            participant N_Srv as NotificationService
+
+            S->>E_API: POST /api/enroll (studentId, courseId)
+            E_API->>E_Srv: enrollStudent(studentId, courseId)
+
+            E_Srv->>ST_Srv: assignStudentToGroup(student, course)
+            ST_Srv->>DB: Check Course Group Capacity
+
+            alt Groups have space
+            ST_Srv-->>E_Srv: true (Assigned to Group)
+            E_Srv->>DB: Save Enrollment (Status: ACTIVE)
+            else All Groups full
+            ST_Srv-->>E_Srv: false (No group available)
+            E_Srv->>DB: Save Enrollment (Status: PENDING)
+            E_Srv->>N_Srv: Notify Admin (Capacity Alert)
+            end
+
+            E_Srv->>N_Srv: Create Student Notification
+            E_Srv-->>E_API: Return Enrollment Object
+            E_API-->>S: 201 Created / 200 OK
+        </div>
+
+        <h2>4. Component Diagram: SSR vs CSR Architecture 🚀</h2>
+        <p>The system uses a hybrid approach: Server-Side Rendering (SSR) for management and Client-Side Rendering (CSR)
+            for the student experience.</p>
+        <div class="mermaid">
+            componentDiagram
+            package "Client Environment (Browser)" {
+            [Student Portal (React/Vite)] <<Component>> as CSR
+                [Admin/Trainer UI (Thymeleaf)] <<Component>> as SSR_UI
+                    }
+
+                    package "Server Environment (Docker)" {
+                    [Spring Boot Backend] <<Component>> as App
+                        [MySQL Database] <<Database>> as DB
+                            [Nginx Proxy] <<Component>> as WebServer
+                                }
+
+                                CSR --( REST API : "/api/*"
+                                REST API -- App
+
+                                SSR_UI --( HTTP Servlet : "/admin/*"
+                                HTTP Servlet -- App
+
+                                App --( JPA/Hibernate : SQL
+                                JPA -- DB
+
+                                WebServer -- CSR : Serves static files
+                                WebServer -- App : Proxies API requests
+        </div>
+
+        <div class="note">
+            <p><strong>Note:</strong> This architecture ensures that the administrative side (SSR) benefits from strong
+                server-side security and SEO, while the student side (CSR) provides a highly interactive and modern user
+                experience.</p>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'forest' });
+    </script>
+</body>
+
+</html>

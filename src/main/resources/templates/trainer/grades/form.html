@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head(${isEdit != null and isEdit} ? 'Edit Grade' : 'Assign Grade')}"></head>
+
+<body class="bg-light">
+    <nav th:replace="~{fragments/navbar :: navbar('grades')}"></nav>
+
+    <main class="container" style="margin-top: 100px;">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/trainer/dashboard}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/trainer/courses}">My Courses</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/trainer/grades/course/{id}(id=${course.id})}">Grades</a></li>
+                <li class="breadcrumb-item active" aria-current="page"
+                    th:text="${isEdit != null and isEdit} ? 'Edit' : 'Assign'">Assign
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1" th:text="${isEdit != null and isEdit} ? 'Edit Grade' : 'Assign Grade'">Assign Grade
+            </h2>
+            <p class="text-muted mb-0">Course: <span class="fw-bold"
+                    th:text="${course.code + ' - ' + course.title}">Course Name</span></p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card border-0 shadow-sm p-4">
+                    <form
+                        th:action="${isEdit != null and isEdit} ? @{/trainer/grades/{id}/update(id=${gradeDTO.id})} : @{/trainer/grades/assign}"
+                        th:object="${gradeDTO}" method="post">
+
+                        <!-- Student Selection (only for new grades) -->
+                        <div class="mb-3" th:if="${isEdit == null or !isEdit}">
+                            <label for="studentId" class="form-label fw-bold">Student <span
+                                    class="text-danger">*</span></label>
+                            <select class="form-select" id="studentId" th:field="*{studentId}" required>
+                                <option value="">Select a student...</option>
+                                <option th:each="student : ${students}" th:value="${student.id}"
+                                    th:text="${student.fullName + ' (' + student.matricule + ')'}">
+                                    Student Name
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('studentId')}"
+                                th:errors="*{studentId}">Error</div>
+                        </div>
+
+                        <!-- Student Info (for edit mode) -->
+                        <div class="mb-3" th:if="${isEdit != null and isEdit}">
+                            <label class="form-label fw-bold">Student</label>
+                            <div class="p-3 bg-light rounded">
+                                <div class="fw-bold" th:text="${gradeDTO.studentName}">Student Name</div>
+                            </div>
+                            <input type="hidden" th:field="*{studentId}">
+                        </div>
+
+                        <!-- Hidden Course ID -->
+                        <input type="hidden" th:field="*{courseId}">
+
+                        <!-- Assessment Type -->
+                        <div class="mb-3">
+                            <label for="assessment" class="form-label fw-bold">Assessment Type <span
+                                    class="text-danger">*</span></label>
+                            <select class="form-select" id="assessment" th:field="*{assessment}" required>
+                                <option value="">Select assessment type...</option>
+                                <option value="Midterm">Midterm Exam</option>
+                                <option value="Final">Final Exam</option>
+                                <option value="Assignment">Assignment</option>
+                                <option value="Quiz">Quiz</option>
+                                <option value="Project">Project</option>
+                                <option value="Practical">Practical Work</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('assessment')}"
+                                th:errors="*{assessment}">Error</div>
+                        </div>
+
+                        <!-- Grade Value -->
+                        <div class="mb-3">
+                            <label for="value" class="form-label fw-bold">Grade (0-20) <span
+                                    class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="value" th:field="*{value}" min="0" max="20"
+                                step="0.25" required placeholder="Enter grade between 0 and 20">
+                            <div class="form-text">Enter a grade between 0 and 20. Passing grade is 10.</div>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('value')}" th:errors="*{value}">
+                                Error</div>
+                        </div>
+
+                        <!-- Grade Preview -->
+                        <div class="mb-4 p-3 bg-light rounded" id="gradePreview" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted">Grade Preview</div>
+                                    <div class="fw-bold fs-4"><span id="previewValue">0</span>/20</div>
+                                </div>
+                                <div>
+                                    <span class="badge px-3 py-2" id="previewStatus">Status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>
+                                <span th:text="${isEdit != null and isEdit} ? 'Update Grade' : 'Assign Grade'">Assign
+                                    Grade</span>
+                            </button>
+                            <a th:href="@{/trainer/grades/course/{id}(id=${course.id})}"
+                                class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <style>
+        body {
+            background-color: #f0f2f5 !important;
+        }
+    </style>
+
+    <script>
+        // Grade preview functionality
+        const valueInput = document.getElementById('value');
+        const gradePreview = document.getElementById('gradePreview');
+        const previewValue = document.getElementById('previewValue');
+        const previewStatus = document.getElementById('previewStatus');
+
+        valueInput.addEventListener('input', function () {
+            const value = parseFloat(this.value);
+
+            if (!isNaN(value) && value >= 0 && value <= 20) {
+                gradePreview.style.display = 'block';
+                previewValue.textContent = value.toFixed(2);
+
+                if (value >= 10) {
+                    previewStatus.textContent = 'Passed';
+                    previewStatus.className = 'badge bg-success px-3 py-2';
+                } else {
+                    previewStatus.textContent = 'Failed';
+                    previewStatus.className = 'badge bg-danger px-3 py-2';
+                }
+            } else {
+                gradePreview.style.display = 'none';
+            }
+        });
+
+        // Trigger on page load if value exists
+        if (valueInput.value) {
+            valueInput.dispatchEvent(new Event('input'));
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Planning Calendar')}"></head>
+
+<body class="bg-light">
+    <nav th:replace="~{fragments/navbar :: navbar('academic')}"></nav>
+
+    <main class="container-fluid px-4" style="margin-top: 100px;">
+        <div class="glass-card mb-4 border-0 shadow-sm d-flex justify-content-between align-items-center p-4">
+            <div>
+                <h3 class="fw-bold mb-0"><i class="bi bi-calendar-range me-3 text-primary"></i>Planning Master Calendar
+                </h3>
+                <p class="text-muted mb-0 small">Visual schedule of all training activities.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/course-sessions}" class="btn btn-light border px-4 rounded-pill">
+                    <i class="bi bi-list-task me-2"></i>List View
+                </a>
+                <a th:href="@{/admin/course-sessions/new}" class="btn btn-primary-gradient px-4 rounded-pill">
+                    <i class="bi bi-plus-lg me-2"></i>Schedule Session
+                </a>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 border-0 shadow-sm mb-4">
+            <div id="calendar" style="min-height: 700px;"></div>
+        </div>
+    </main>
+
+    <!-- Event Detail Modal -->
+    <div class="modal fade" id="eventModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-primary-gradient text-white border-0 py-4">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Session Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="stat-icon bg-light text-primary rounded-circle shadow-sm me-3">
+                            <i class="bi bi-bookmark-check fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="small text-muted text-uppercase fw-bold opacity-75">Course</div>
+                            <div class="h5 mb-0 fw-bold" id="modalCourse">Course Title</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-6">
+                            <div class="small text-muted text-uppercase fw-bold opacity-75 mb-2">Trainer</div>
+                            <div class="fw-bold d-flex align-items-center">
+                                <i class="bi bi-person-workspace me-2 text-primary"></i>
+                                <span id="modalTrainer">Trainer Name</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="small text-muted text-uppercase fw-bold opacity-75 mb-2">Venue</div>
+                            <div class="fw-bold d-flex align-items-center">
+                                <i class="bi bi-geo-alt me-2 text-primary"></i>
+                                <span id="modalRoom">Room 101</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <div class="small text-muted text-uppercase fw-bold opacity-75 mb-2">Time Slot</div>
+                        <div class="p-3 bg-light rounded-3 d-flex align-items-center">
+                            <i class="bi bi-clock me-3 text-primary"></i>
+                            <span id="modalTime" class="fw-medium text-dark">Time Range</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-pill border"
+                        data-bs-dismiss="modal">Close</button>
+                    <a href="#" id="modalDeleteBtn"
+                        class="btn btn-danger bg-opacity-10 text-danger border-0 px-4 rounded-pill">
+                        <i class="bi bi-trash me-2"></i>Cancel Session
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FullCalendar JS -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var eventModal = new bootstrap.Modal(document.getElementById('eventModal'));
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                slotMinTime: '08:00:00',
+                slotMaxTime: '20:00:00',
+                allDaySlot: false,
+                height: 'auto',
+                expandRows: true,
+                themeSystem: 'bootstrap5',
+                events: '/admin/course-sessions/api/events',
+                eventClick: function (info) {
+                    var event = info.event;
+                    var props = event.extendedProps;
+
+                    document.getElementById('modalTitle').textContent = event.title;
+                    document.getElementById('modalCourse').textContent = event.title;
+                    document.getElementById('modalTrainer').textContent = props.trainer;
+                    document.getElementById('modalRoom').textContent = props.room;
+
+                    var startTime = event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    var endTime = event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    var dateStr = event.start.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+                    document.getElementById('modalTime').textContent = dateStr + ' | ' + startTime + ' - ' + endTime;
+
+                    document.getElementById('modalDeleteBtn').href = '/admin/course-sessions/delete/' + event.id + '?courseId=' + (props.courseId || 1);
+
+                    eventModal.show();
+                },
+                eventClassNames: function (arg) {
+                    return ['rounded-2', 'border-0', 'shadow-sm', 'p-1', 'fw-medium'];
+                }
+            });
+            calendar.render();
+        });
+    </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>
